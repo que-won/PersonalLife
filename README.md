@@ -7,9 +7,11 @@ MyLife System is a private, extensible personal life management application buil
 - Supabase authentication and session handling
 - Responsive application shell and navigation
 - Personal profile and application settings
-- Password and session security controls
+- Password, authenticator-based MFA, and session security controls
 - Time zone and USD/LRD currency preferences
 - Row-level security and audit-log foundations
+- Persistent appearance, notification preferences, and sidebar visibility
+- Searchable navigation and account/session actions
 - PWA support and Netlify SPA routing
 
 ## Architecture
@@ -27,9 +29,11 @@ All personal records use UUID ownership keys and Supabase Auth identities. Every
 
 1. Copy `.env.example` to `.env.local`.
 2. Add your Supabase project URL and publishable key. The publishable key is safe for browser-side Vite configuration; do not add a service-role key.
-3. Apply migrations through the Supabase CLI:
+3. Authenticate and link the Supabase CLI to your project, then apply migrations:
    ```powershell
-   npx supabase db push
+   npx supabase login
+   npx supabase link --project-ref your-project-ref
+   npx supabase db push --remote
    ```
 4. Install and run:
    ```powershell
@@ -48,7 +52,7 @@ Never place Supabase service-role keys or private credentials in Vite environmen
 
 ## Deployment
 
-Create a Netlify site and configure `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` as build environment variables. `netlify.toml` provides SPA routing.
+Create a Netlify site and configure `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` as build environment variables. `netlify.toml` provides SPA routing.
 
 ## Implementation roadmap
 

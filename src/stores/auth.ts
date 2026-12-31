@@ -38,18 +38,23 @@ export const useAuthStore = defineStore('auth', {
       if (!supabase) throw new Error('Supabase is not configured.')
       this.loading = true
       try {
-        const { error } = await supabase.auth.signUp({
+        const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: { data: { display_name: displayName } },
         })
         if (error) throw error
+        this.user = data.session?.user ?? null
+        return Boolean(data.session)
       } finally {
         this.loading = false
       }
     },
-    async signOut() {
-      if (supabase) await supabase.auth.signOut()
+    async signOut(scope: 'global' | 'local' | 'others' = 'local') {
+      if (supabase) {
+        const { error } = await supabase.auth.signOut({ scope })
+        if (error) throw error
+      }
       this.user = null
     },
   },

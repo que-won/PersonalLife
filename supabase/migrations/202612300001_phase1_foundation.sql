@@ -75,22 +75,30 @@ alter table public.profiles enable row level security;
 alter table public.user_settings enable row level security;
 alter table public.audit_logs enable row level security;
 
+drop policy if exists "Users can view their own profile" on public.profiles;
 create policy "Users can view their own profile"
 on public.profiles for select to authenticated using ((select auth.uid()) = id);
+drop policy if exists "Users can insert their own profile" on public.profiles;
 create policy "Users can insert their own profile"
 on public.profiles for insert to authenticated with check ((select auth.uid()) = id);
+drop policy if exists "Users can update their own profile" on public.profiles;
 create policy "Users can update their own profile"
 on public.profiles for update to authenticated using ((select auth.uid()) = id) with check ((select auth.uid()) = id);
 
+drop policy if exists "Users can view their own settings" on public.user_settings;
 create policy "Users can view their own settings"
 on public.user_settings for select to authenticated using ((select auth.uid()) = user_id);
+drop policy if exists "Users can insert their own settings" on public.user_settings;
 create policy "Users can insert their own settings"
 on public.user_settings for insert to authenticated with check ((select auth.uid()) = user_id);
+drop policy if exists "Users can update their own settings" on public.user_settings;
 create policy "Users can update their own settings"
 on public.user_settings for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 
+drop policy if exists "Users can view their own audit logs" on public.audit_logs;
 create policy "Users can view their own audit logs"
 on public.audit_logs for select to authenticated using ((select auth.uid()) = user_id);
+drop policy if exists "Users can insert their own audit logs" on public.audit_logs;
 create policy "Users can insert their own audit logs"
 on public.audit_logs for insert to authenticated with check ((select auth.uid()) = user_id);
 
