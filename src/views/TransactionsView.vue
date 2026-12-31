@@ -5,7 +5,7 @@ import { Plus, Search, X } from '@lucide/vue'
 import { supabase } from '../lib/supabase'
 import {
   currentLocalDate, expenseCategories, expenseClassifications, incomeCategories,
-  type Currency, type FinancialAccount, type FinancialTransaction, type TransactionType,
+  type Currency, type FinancialAccount, type FinancialTransaction, type ManualTransactionType,
 } from '../lib/finance'
 import { formatCurrency } from '../lib/format'
 import { getErrorMessage } from '../lib/errors'
@@ -28,7 +28,7 @@ const message = ref('')
 const search = ref('')
 
 const form = reactive({
-  transaction_type: 'expense' as TransactionType,
+  transaction_type: 'expense' as ManualTransactionType,
   title: '',
   category: '',
   counterparty: '',
@@ -43,13 +43,13 @@ const form = reactive({
   notes: '',
 })
 
-const pageType = computed((): TransactionType | 'all' => {
+const pageType = computed((): ManualTransactionType | 'all' => {
   if (route.path === '/income') return 'income'
   if (route.path === '/expenses') return 'expense'
   return 'all'
 })
 
-const defaultTransactionType = computed<TransactionType>(() => {
+const defaultTransactionType = computed<ManualTransactionType>(() => {
   if (pageType.value !== 'all') return pageType.value
   return route.query.type === 'transfer' ? 'transfer' : 'expense'
 })
@@ -154,7 +154,7 @@ async function loadTransactions(reset: boolean) {
     const offset = reset ? 0 : transactions.value.length
     let query = supabase
       .from('financial_transactions')
-      .select('id, account_id, destination_account_id, transaction_type, title, category, counterparty, payment_method, classification, amount, currency, reporting_currency, exchange_rate, reporting_amount, transaction_date, notes, created_at')
+      .select('id, account_id, destination_account_id, obligation_id, subscription_id, investment_id, transaction_type, title, category, counterparty, payment_method, classification, amount, currency, reporting_currency, exchange_rate, reporting_amount, transaction_date, notes, created_at')
       .order('transaction_date', { ascending: false })
       .order('created_at', { ascending: false })
       .order('id', { ascending: false })
@@ -181,13 +181,21 @@ function resetForm() {
   form.payment_method = ''
   form.classification = ''
   form.amount = ''
-  form.account_id = accounts.value.find((account) => !account.is_archived)?.id ?? ''
+  const requestedSource = typeof route.query.account_id === 'string' ? route.query.account_id : ''
+  const requestedDestination = typeof route.query.destination_account_id === 'string' ? route.query.destination_account_id : ''
+  const sourceAccount = accounts.value.find((account) =>
+    account.id === requestedSource && !account.is_archived,
+  ) ?? accounts.value.find((account) => !account.is_archived)
+  form.account_id = sourceAccount?.id ?? ''
   form.destination_account_id = ''
   form.reporting_currency = defaultCurrency.value
   form.exchange_rate = '1'
   form.transaction_date = currentLocalDate()
   form.notes = ''
   updateConversionRate()
+  if (requestedDestination && destinationAccounts.value.some((account) => account.id === requestedDestination)) {
+    form.destination_account_id = requestedDestination
+  }
 }
 
 function openCreateForm() {
@@ -216,6 +224,9 @@ function handleReportingCurrencyChange() {
 }
 
 function editTransaction(entry: FinancialTransaction) {
+  if (entry.transaction_type !== 'income' &&
+      entry.transaction_type !== 'expense' &&
+      entry.transaction_type !== 'transfer') return
   editingId.value = entry.id
   form.transaction_type = entry.transaction_type
   form.title = entry.title
@@ -318,8 +329,34 @@ function accountName(id: string | null) {
   return accounts.value.find((account) => account.id === id)?.name ?? 'Unknown account'
 }
 
+function linkedModule(entry: FinancialTransaction) {
+  if (entry.obligation_id) return entry.transaction_type === 'receivable_payment'
+    ? { label: 'Receivable', path: '/receivables' }
+    : { label: 'Debt', path: '/debts' }
+  if (entry.subscription_id) return { label: 'Subscription', path: '/subscriptions' }
+  if (entry.investment_id) return { label: 'Investment', path: '/investments' }
+  return null
+}
+
+function transactionLabel(entry: FinancialTransaction) {
+  switch (entry.transaction_type) {
+    case 'transfer': return 'Transfer'
+    case 'debt_repayment': return 'Debt repayment'
+    case 'receivable_payment': return 'Receivable payment'
+    case 'investment_initial': return 'Initial investment'
+    case 'investment_contribution': return 'Investment contribution'
+    case 'investment_withdrawal': return 'Investment withdrawal'
+    default: return entry.category || '—'
+  }
+}
+
+function isOutflow(entry: FinancialTransaction) {
+  return ['expense', 'transfer', 'debt_repayment', 'investment_initial', 'investment_contribution']
+    .includes(entry.transaction_type)
+}
+
 function rowAmount(entry: FinancialTransaction) {
-  const sign = entry.transaction_type === 'expense' || entry.transaction_type === 'transfer' ? '−' : '+'
+  const sign = isOutflow(entry) ? '−' : '+'
   return `${sign}${formatCurrency(entry.amount, entry.currency)}`
 }
 </script>
@@ -444,11 +481,17 @@ function rowAmount(entry: FinancialTransaction) {
               <td class="whitespace-nowrap px-4 py-3 text-slate-500">{{ entry.transaction_date }}</td>
               <td class="px-4 py-3"><p class="font-medium">{{ entry.title }}</p><p v-if="entry.counterparty" class="mt-0.5 text-xs text-slate-500">{{ entry.counterparty }}</p></td>
               <td class="px-4 py-3">{{ accountName(entry.account_id) }}<span v-if="entry.destination_account_id"> → {{ accountName(entry.destination_account_id) }}</span></td>
-              <td class="px-4 py-3">{{ entry.transaction_type === 'transfer' ? 'Transfer' : entry.category || '—' }}</td>
-              <td class="whitespace-nowrap px-4 py-3 text-right font-medium tabular-nums" :class="entry.transaction_type === 'expense' ? 'text-red-600' : entry.transaction_type === 'income' ? 'text-emerald-700 dark:text-emerald-400' : ''">{{ rowAmount(entry) }}</td>
+              <td class="px-4 py-3">
+                {{ transactionLabel(entry) }}
+                <RouterLink v-if="linkedModule(entry)" :to="linkedModule(entry)!.path" class="ml-1 text-xs underline">{{ linkedModule(entry)!.label }} details</RouterLink>
+              </td>
+              <td class="whitespace-nowrap px-4 py-3 text-right font-medium tabular-nums" :class="isOutflow(entry) ? 'text-red-600' : entry.transaction_type === 'income' || entry.transaction_type === 'receivable_payment' || entry.transaction_type === 'investment_withdrawal' ? 'text-emerald-700 dark:text-emerald-400' : ''">{{ rowAmount(entry) }}</td>
               <td class="whitespace-nowrap px-4 py-3 text-right">
-                <button class="mr-3 underline" @click="editTransaction(entry)">Edit</button>
-                <button :disabled="deletingId === entry.id" class="text-red-600 underline disabled:opacity-50" @click="deleteTransaction(entry)">{{ deletingId === entry.id ? 'Deleting…' : 'Delete' }}</button>
+                <template v-if="!linkedModule(entry)">
+                  <button class="mr-3 underline" @click="editTransaction(entry)">Edit</button>
+                  <button :disabled="deletingId === entry.id" class="text-red-600 underline disabled:opacity-50" @click="deleteTransaction(entry)">{{ deletingId === entry.id ? 'Deleting…' : 'Delete' }}</button>
+                </template>
+                <span v-else class="text-xs text-slate-500">Managed in module</span>
               </td>
             </tr>
           </tbody>

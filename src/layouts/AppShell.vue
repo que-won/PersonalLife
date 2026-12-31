@@ -40,6 +40,8 @@ const groups = [
     { label: 'Budgets', path: '/budgets', icon: Scale },
     { label: 'Savings', path: '/savings', icon: PiggyBank },
     { label: 'Debts & Receivables', path: '/debts', icon: HandCoins },
+    { label: 'Receivables', path: '/receivables', icon: HandCoins },
+    { label: 'Subscriptions', path: '/subscriptions', icon: ReceiptText },
     { label: 'Investments', path: '/investments', icon: TrendingUp },
   ] },
   { title: 'Growth & Productivity', items: [

@@ -22,8 +22,17 @@ MyLife System is a private, extensible personal life management application buil
 - Database-calculated account balances and period-filtered cash-flow totals
 - Account archival rather than destructive removal
 - Per-user row-level security and audit events for financial changes
+- Category budgets, ledger-derived spending, and savings goals linked to dedicated accounts
+- Payables and receivables with ledger-linked payments and outstanding balances
+- Subscription renewals that create expenses and advance the next renewal date
+- Investment contributions, withdrawals, and dated market valuations
+- Personal goals with target dates, priorities, status, and progress tracking
+- Achievements, education and skills, career planning, projects, and nested tasks
+- Private journal entries, relationship notes, and health/wellness logs
 
 Transfers affect linked account balances but are excluded from income and expense summaries. USD and LRD totals remain separate unless the transaction records an exchange rate into the chosen reporting currency.
+
+Debt interest rates are recorded for reference and do not accrue automatically. Investment market-value changes are shown as unrealized gains/losses, not cash income. Investment withdrawals are capped at invested principal; record realized profit separately as income.
 
 ## Architecture
 

@@ -1,6 +1,13 @@
 export type Currency = 'USD' | 'LRD'
 export type AccountType = 'cash' | 'bank' | 'mobile_money' | 'savings' | 'digital_wallet' | 'other'
-export type TransactionType = 'income' | 'expense' | 'transfer'
+export type ManualTransactionType = 'income' | 'expense' | 'transfer'
+export type TransactionType =
+  | ManualTransactionType
+  | 'debt_repayment'
+  | 'receivable_payment'
+  | 'investment_initial'
+  | 'investment_contribution'
+  | 'investment_withdrawal'
 
 export type FinancialAccount = {
   id: string
@@ -17,6 +24,9 @@ export type FinancialTransaction = {
   id: string
   account_id: string
   destination_account_id: string | null
+  obligation_id?: string | null
+  subscription_id?: string | null
+  investment_id?: string | null
   transaction_type: TransactionType
   title: string
   category: string | null
