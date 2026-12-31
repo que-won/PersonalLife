@@ -13,6 +13,11 @@ const router = createRouter({
       children: [
         { path: '', redirect: '/dashboard' },
         { path: 'dashboard', component: () => import('../views/DashboardView.vue') },
+        { path: 'finance', component: () => import('../views/FinanceOverviewView.vue') },
+        { path: 'transactions', component: () => import('../views/TransactionsView.vue') },
+        { path: 'income', component: () => import('../views/TransactionsView.vue') },
+        { path: 'expenses', component: () => import('../views/TransactionsView.vue') },
+        { path: 'wallets', component: () => import('../views/AccountsView.vue') },
         { path: 'profile', component: () => import('../views/ProfileView.vue') },
         { path: 'settings', component: () => import('../views/SettingsView.vue') },
         { path: 'security', component: () => import('../views/SecurityView.vue') },

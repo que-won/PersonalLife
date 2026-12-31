@@ -34,6 +34,8 @@ const groups = [
   { title: 'Personal Finance', items: [
     { label: 'Financial Overview', path: '/finance', icon: Landmark },
     { label: 'Transactions', path: '/transactions', icon: ReceiptText },
+    { label: 'Income', path: '/income', icon: TrendingUp },
+    { label: 'Expenses', path: '/expenses', icon: ReceiptText },
     { label: 'Wallets & Accounts', path: '/wallets', icon: WalletCards },
     { label: 'Budgets', path: '/budgets', icon: Scale },
     { label: 'Savings', path: '/savings', icon: PiggyBank },
@@ -202,9 +204,9 @@ function goTo(path: string) {
             <Plus :size="16" /><span>Quick actions</span>
           </button>
           <div v-if="actionsOpen" class="absolute right-0 top-11 z-50 w-48 rounded-lg border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-700 dark:bg-slate-900">
-            <RouterLink to="/profile" class="block rounded px-3 py-2 text-sm hover:bg-slate-100 dark:hover:bg-slate-800">Edit profile</RouterLink>
-            <RouterLink to="/settings" class="block rounded px-3 py-2 text-sm hover:bg-slate-100 dark:hover:bg-slate-800">Preferences</RouterLink>
-            <RouterLink to="/security" class="block rounded px-3 py-2 text-sm hover:bg-slate-100 dark:hover:bg-slate-800">Security</RouterLink>
+            <RouterLink to="/income?new=1" class="block rounded px-3 py-2 text-sm hover:bg-slate-100 dark:hover:bg-slate-800">Record income</RouterLink>
+            <RouterLink to="/expenses?new=1" class="block rounded px-3 py-2 text-sm hover:bg-slate-100 dark:hover:bg-slate-800">Record expense</RouterLink>
+            <RouterLink to="/wallets?new=1" class="block rounded px-3 py-2 text-sm hover:bg-slate-100 dark:hover:bg-slate-800">Add account</RouterLink>
           </div>
         </div>
         <div class="relative">

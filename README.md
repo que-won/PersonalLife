@@ -14,6 +14,17 @@ MyLife System is a private, extensible personal life management application buil
 - Searchable navigation and account/session actions
 - PWA support and Netlify SPA routing
 
+## Phase 2 finance (in progress)
+
+- Currency-specific financial accounts and opening balances
+- Income, expense, and same-currency account-transfer records
+- Recorded reporting currency and exchange rate for converted income/expenses
+- Database-calculated account balances and period-filtered cash-flow totals
+- Account archival rather than destructive removal
+- Per-user row-level security and audit events for financial changes
+
+Transfers affect linked account balances but are excluded from income and expense summaries. USD and LRD totals remain separate unless the transaction records an exchange rate into the chosen reporting currency.
+
 ## Architecture
 
 - `src/views` — routed application screens
